@@ -1,13 +1,19 @@
 import { useState } from "react";
 import { Home, Search, Mail, Lock, Eye, EyeOff, Phone, User, MapPin, Star, CheckCircle2, ChevronLeft, ArrowRight, Building2, Shield } from "lucide-react";
 
-const KostAuth = () => {
+const KostAuth = ({ onLoginSuccess }) => { // <--- Ditambah props ini
   const [view, setView] = useState("role");
   const [role, setRole] = useState("pencari");
   const [isLogin, setIsLogin] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [agreed, setAgreed] = useState(false);
+
+  // Fungsi tambahan untuk trigger login
+  const handleLoginSubmit = (e) => {
+    e.preventDefault();
+    if (onLoginSuccess) onLoginSuccess();
+  };
 
   const inputClass =
     "w-full pl-11 pr-4 py-3 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-blue-400 focus:ring-2 focus:ring-blue-100 outline-none transition-all text-sm text-slate-700 placeholder-slate-400";
@@ -72,7 +78,7 @@ const KostAuth = () => {
                   <Home size={20} className="text-white" />
                 </div>
                 <div>
-                  <p className="text-white font-bold text-lg leading-none" style={{fontFamily:'Plus Jakarta Sans'}}>Kost Solo</p>
+                  <p className="text-white font-bold text-lg leading-none" style={{fontFamily:'Plus Jakarta Sans'}}>Atap</p>
                   <p className="text-blue-200 text-[10px] font-medium uppercase tracking-widest">Platform #1 Surakarta</p>
                 </div>
               </div>
@@ -125,26 +131,26 @@ const KostAuth = () => {
                 <p className="text-sm text-slate-400 mb-8">Pilih peran Anda agar Kost Solo dapat memberikan pengalaman terbaik untuk kebutuhan anda.</p>
                 <div className="space-y-3">
                   <RoleButton
-  title="Pencari Kost"
-  desc="Temukan kost ideal di Surakarta"
-  icon={<Search size={22} className="text-blue-600" />}
-  onClick={() => { 
-    setRole("pencari"); 
-    setIsLogin(true);      // ⬅ tambahkan ini
-    setView("form"); 
-  }}
-/>
+                    title="Pencari Kost"
+                    desc="Temukan kost ideal di Surakarta"
+                    icon={<Search size={22} className="text-blue-600" />}
+                    onClick={() => { 
+                      setRole("pencari"); 
+                      setIsLogin(true);
+                      setView("form"); 
+                    }}
+                  />
 
-<RoleButton
-  title="Pemilik Kost"
-  desc="Kelola & pasarkan properti Anda"
-  icon={<Home size={22} className="text-blue-600" />}
-  onClick={() => { 
-    setRole("pemilik"); 
-    setIsLogin(true);      // ⬅ tambahkan ini
-    setView("form"); 
-  }}
-/>
+                  <RoleButton
+                    title="Pemilik Kost"
+                    desc="Kelola & pasarkan properti Anda"
+                    icon={<Home size={22} className="text-blue-600" />}
+                    onClick={() => { 
+                      setRole("pemilik"); 
+                      setIsLogin(true);
+                      setView("form"); 
+                    }}
+                  />
                 </div>
                 
               </div>
@@ -162,7 +168,7 @@ const KostAuth = () => {
                     <Search size={15} className="text-blue-600" />
                   </div>
                   <span className="text-[11px] font-bold text-blue-500 uppercase tracking-widest">
-                    {role === "pencari" ? "Pencari Kost" : "Pemilik Kost"} — Kost Solo
+                    {role === "pencari" ? "Pencari Kost" : "Pemilik Kost"} — Atap
                   </span>
                 </div>
                 <h1 className="text-2xl font-extrabold text-slate-800 mb-1 mt-1" style={{fontFamily:'Plus Jakarta Sans'}}>
@@ -182,14 +188,15 @@ const KostAuth = () => {
                   </button>
                 </div>
 
-                <div className="space-y-3">
+                {/* FORM PEMBUNGKUS */}
+                <form onSubmit={handleLoginSubmit} className="space-y-3">
                   {!isLogin && (
                     <Field label="Nama Lengkap" icon={<User size={15} className="text-slate-400" />}>
                       <input type="text" placeholder="Budi Santoso" className={inputClass} />
                     </Field>
                   )}
                   <Field label="Alamat Email" icon={<Mail size={15} className="text-slate-400" />}>
-                    <input type="email" placeholder="email@kamu.com" className={inputClass} />
+                    <input type="email" placeholder="email@kamu.com" className={inputClass} required />
                   </Field>
                   {!isLogin && (
                     <Field label="Nomor HP" icon={<Phone size={15} className="text-slate-400" />}>
@@ -201,7 +208,7 @@ const KostAuth = () => {
                       {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                     </button>
                   }>
-                    <input type={showPassword ? "text" : "password"} placeholder="Minimal 8 karakter" className={inputClass + " pr-10"} />
+                    <input type={showPassword ? "text" : "password"} placeholder="Minimal 8 karakter" className={inputClass + " pr-10"} required />
                   </Field>
                   {!isLogin && (
                     <Field label="Konfirmasi Password" icon={<Lock size={15} className="text-slate-400" />} rightEl={
@@ -226,7 +233,7 @@ const KostAuth = () => {
                         <span className="text-blue-600 font-semibold hover:underline">Syarat & Ketentuan</span>{" "}
                         serta{" "}
                         <span className="text-blue-600 font-semibold hover:underline">Kebijakan Privasi</span>{" "}
-                        Kost Solo.
+                        Atap.
                       </p>
                     </div>
                   )}
@@ -241,7 +248,7 @@ const KostAuth = () => {
                       <span className="text-blue-500 cursor-pointer hover:underline font-medium">Lupa password?</span>
                     </p>
                   )}
-                </div>
+                </form>
 
                 <div className="mt-6 pt-4 border-t border-slate-100 flex items-center gap-2 justify-center">
                   <Shield size={12} className="text-slate-400" />
@@ -281,7 +288,6 @@ const RoleButton = ({ title, desc, icon, onClick }) => (
     <div className="flex-1">
       <div className="flex items-center gap-2">
         <h4 className="font-bold text-slate-700 text-[15px]" style={{fontFamily:'Plus Jakarta Sans'}}>{title}</h4>
-        
       </div>
       <p className="text-xs text-slate-400 mt-0.5">{desc}</p>
     </div>
